@@ -1,0 +1,314 @@
+openapi: 3.0.3
+info:
+  title: TailRemote Tailcat 啟動器
+  version: 0.0.0-draft
+  description: |
+    尚未實作的介面草案。管理與配對由不同服務提供，兩者不得互相轉送。
+    下方位址僅供說明。實際管理連接埠由本機執行個體提供。
+    所有含有邀請或憑證的回應均禁止快取。
+  license:
+    name: AGPL-3.0-only
+    url: https://www.gnu.org/licenses/agpl-3.0.html
+servers:
+  - url: http://127.0.0.1:{port}
+    description: 僅限本機的管理服務
+    variables:
+      port:
+        default: "7450"
+security:
+  - localBearer: []
+paths:
+  /v1/status:
+    get:
+      operationId: getStatus
+      summary: 查詢入口與工作階段，不提供連線秘密
+      responses:
+        "200":
+          $ref: "#/components/responses/Status"
+        default:
+          $ref: "#/components/responses/Failure"
+  /v1/shares:
+    post:
+      operationId: startShares
+      summary: 啟用指定入口並保留其他入口
+      description: 各入口結果分開判讀。成功回應仍可能包含個別入口的錯誤。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [modes]
+              properties:
+                modes:
+                  type: array
+                  uniqueItems: true
+                  minItems: 1
+                  items:
+                    $ref: "#/components/schemas/Mode"
+      responses:
+        "200":
+          $ref: "#/components/responses/Status"
+        default:
+          $ref: "#/components/responses/Failure"
+  /v1/invitations:
+    post:
+      operationId: createInvitation
+      summary: 為已啟用的入口建立臨時連線碼或一次性邀請
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [mode]
+              properties:
+                mode:
+                  type: string
+                  enum: [tailcat, funnel]
+      responses:
+        "201":
+          description: 僅在本次回應提供秘密
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/NoStore"
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [invitation, expiresAt]
+                properties:
+                  invitation:
+                    type: string
+                    description: 連線碼或含短效邀請的 HTTPS 連結
+                  expiresAt:
+                    type: string
+                    format: date-time
+        default:
+          $ref: "#/components/responses/Failure"
+  /v1/connections:
+    post:
+      operationId: connect
+      summary: 主控端使用邀請提出連線要求
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [invitation]
+              properties:
+                invitation:
+                  type: string
+                  minLength: 1
+                  writeOnly: true
+      responses:
+        "202":
+          description: 已受理，後續透過本機狀態查詢進度
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Connection"
+        default:
+          $ref: "#/components/responses/Failure"
+  /v1/requests/{id}/decision:
+    post:
+      operationId: decideRequest
+      summary: 被控端核准或拒絕仍有效的要求
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [decision]
+              properties:
+                decision:
+                  type: string
+                  enum: [approve, reject]
+      responses:
+        "204":
+          description: 已套用本次決定
+        default:
+          $ref: "#/components/responses/Failure"
+  /v1/sessions/{id}:
+    delete:
+      operationId: disconnect
+      summary: 中斷指定工作階段並回收轉送資源
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "204":
+          description: 已中斷
+        default:
+          $ref: "#/components/responses/Failure"
+  /v1/shares/{mode}:
+    delete:
+      operationId: stopShares
+      summary: 停止指定入口或全部分享，回傳還原狀態
+      parameters:
+        - in: path
+          name: mode
+          required: true
+          schema:
+            type: string
+            enum: [tailcat, tsnet, funnel, all]
+      responses:
+        "200":
+          $ref: "#/components/responses/Status"
+        default:
+          $ref: "#/components/responses/Failure"
+  /pair/v1/exchange:
+    servers:
+      - url: https://device.example.invalid:8443
+        description: 僅限 Funnel 配對服務，實際網域由已授權節點取得
+    post:
+      operationId: exchangeInvitation
+      summary: 主控端以短效邀請及臨時公鑰請求配對
+      description: 使用請求本文中的一次性邀請驗證，限時等候被控端核准。此入口不接受本機管理憑證。
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [ticket, clientPublicKey]
+              properties:
+                ticket:
+                  type: string
+                  minLength: 1
+                  writeOnly: true
+                clientPublicKey:
+                  type: string
+                  minLength: 1
+      responses:
+        "200":
+          description: 已核准，僅允許指定公鑰建立臨時通道
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/NoStore"
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [address, expiresAt]
+                properties:
+                  address:
+                    type: string
+                    description: 臨時 Tailcat 位址，視同秘密
+                  expiresAt:
+                    type: string
+                    format: date-time
+        "403":
+          $ref: "#/components/responses/Failure"
+        "429":
+          $ref: "#/components/responses/Failure"
+        default:
+          $ref: "#/components/responses/Failure"
+components:
+  securitySchemes:
+    localBearer:
+      type: http
+      scheme: bearer
+      description: 每次執行產生的本機管理憑證，另需驗證 Host 與瀏覽器 Origin
+  parameters:
+    Id:
+      in: path
+      name: id
+      required: true
+      description: 本機要求或工作階段的非機密識別碼
+      schema:
+        type: string
+        minLength: 1
+  headers:
+    NoStore:
+      description: 禁止快取機密回應
+      schema:
+        type: string
+        enum: [no-store]
+  schemas:
+    Mode:
+      type: string
+      enum: [tailcat, tsnet, funnel]
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+          description: 已移除敏感資訊的錯誤說明
+    Share:
+      type: object
+      required: [mode, state]
+      properties:
+        mode:
+          $ref: "#/components/schemas/Mode"
+        state:
+          type: string
+          enum: [off, starting, ready, stopping, failed]
+        privateUrl:
+          type: string
+          format: uri
+          description: 僅限已就緒的私人入口，不含邀請或憑證
+        error:
+          $ref: "#/components/schemas/Error"
+    Connection:
+      type: object
+      required: [id, mode, state]
+      properties:
+        id:
+          type: string
+          description: 待核准時為要求識別碼，建立後為本機工作階段識別碼
+        mode:
+          $ref: "#/components/schemas/Mode"
+        state:
+          type: string
+          enum: [pending, connecting, connected, closed, failed]
+        peer:
+          type: string
+          description: 可供比對的對端識別或公鑰指紋
+        expiresAt:
+          type: string
+          format: date-time
+        route:
+          type: string
+          enum: [direct, derp, unknown]
+        error:
+          $ref: "#/components/schemas/Error"
+    Status:
+      type: object
+      required: [shares, connections, restorePending]
+      properties:
+        shares:
+          type: array
+          items:
+            $ref: "#/components/schemas/Share"
+        connections:
+          type: array
+          items:
+            $ref: "#/components/schemas/Connection"
+        restorePending:
+          type: boolean
+  responses:
+    Status:
+      description: 本機目前可見的入口、要求、工作階段與還原狀態
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Status"
+    Failure:
+      description: 要求失敗。公開服務不得揭露內部狀態或邀請是否存在。
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"

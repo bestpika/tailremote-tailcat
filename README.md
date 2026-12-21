@@ -1,0 +1,66 @@
+# TailRemote Tailcat
+
+TailRemote Tailcat 是獨立的遠端桌面啟動器。雙方各執行一份啟動器，預計就能透過 Tailcat 建立加密連線，在瀏覽器操作遠端桌面。
+被控端沿用相容的 [TailRemote 官方執行檔](https://github.com/LewisOrton/tailremote)，不需要維護一份修改過的 TailRemote。
+
+**目前只有規格與設計文件。** 尚無可執行檔、可用指令或已通過驗證的支援平台。以下流程是預定行為。
+
+## 選擇連線方式
+
+| 使用情境                  | 方式                      | 主控端需要什麼                      |
+| ------------------------- | ------------------------- | ----------------------------------- |
+| 雙方都不想登入 Tailscale  | Tailcat 連線碼            | 啟動器及瀏覽器                      |
+| 使用自己 Tailnet 內的裝置 | tsnet 私人 HTTPS 網址     | 可存取該 Tailnet 的網路環境及瀏覽器 |
+| 想透過 HTTPS 網址邀請對方 | Funnel 配對頁搭配 Tailcat | 啟動器及瀏覽器，免登入 Tailscale    |
+
+被控端使用 tsnet 或 Funnel 時，需授權 Tailscale 節點。Funnel 還需 Tailnet 允許公開服務。三種入口預計可同時開啟；Funnel 預設關閉，只供配對。純瀏覽器 Tailcat 方案留待日後驗證。
+
+## 預定使用流程
+
+1. **被控端**開啟啟動器，選擇「分享這台電腦」。確認要沿用的 TailRemote，或由啟動器取得並驗證相容的官方可攜版。
+2. 選擇連線方式。啟動器檢查 Direct Network 的存取範圍，準備完成後才提供連線碼或網址。
+3. **主控端**依上表開啟連線。使用 Tailcat 時，主控端只需啟動器，無須下載 TailRemote 主機程式。
+4. 被控端確認連線對象。授權成功後，主控端在瀏覽器操作 TailRemote。請勿把連線碼、邀請連結或 Direct Token 貼到公開議題。
+5. 被控端選擇「停止分享」以撤銷邀請、結束通道並還原設定。只關閉管理分頁不代表已停止分享。
+
+預計提供圖形介面（本機管理網頁）及命令列介面，兩者共用相同的連線與授權邏輯。介面示例見[操作設計](docs/DESIGN.md)。
+
+## 開發與相容性
+
+- 以 Go 開發，預計將管理網頁內嵌於執行檔。可獨立複製、建置及發布本儲存庫；不依賴相鄰的 TailRemote 原始碼。
+- 初查基準為 [TailRemote v2.3.2](https://github.com/LewisOrton/tailremote/releases/tag/v2.3.2)
+  和 [Tailcat v0.8.0](https://github.com/tailscale/tailcat/tree/v0.8.0)。這些版本尚未通過端對端測試。
+- Tailcat 此版本的 [go.mod](https://github.com/tailscale/tailcat/blob/v0.8.0/go.mod) 宣告 Go 1.27.4。
+  啟動器的最低工具鏈版本、相依版本與建置命令待實作確認，目前沒有 `go.mod`。
+- Windows、macOS 與 Linux 須分別驗證。官方主機的可攜版、桌面環境、系統權限及簽章機制因平台而異。
+
+## 版號規則
+
+啟動器版號採用 `{西元年}.{當年日序}.{更版次數}`。例如 2026 年 12 月 21 日是當年第 355 天，當天第二次發布的版號為 `2026.355.2`。
+計算方式見[專案規格](SPEC.md#版號規則)。
+
+## 自動發布
+
+第一版為 `2026.355.1`。維護者推送 `v{版號}` 標籤（例如 `git push origin v2026.355.1`）後，GitHub Actions 會執行檢查、測試、編譯與打包。
+所有目標成功後才建立公開的 [GitHub Release](https://github.com/bestpika/tailremote-tailcat/releases)。
+Windows 提供 ZIP，macOS 和 Linux 提供 tar.gz，各含 x64 與 ARM64 兩種架構，另附原始碼及 SHA-256 校驗清單。詳見[發布規格](SPEC.md#標籤自動發布)。
+
+## 文件
+
+| 文件                         | 內容                                       |
+| ---------------------------- | ------------------------------------------ |
+| [專案規格](SPEC.md)          | 功能範圍、連線架構、安全要求、相容性與驗收 |
+| [操作設計](docs/DESIGN.md)   | GUI、CLI、配對、停止與錯誤處理             |
+| [介面規格](docs/API_SPEC.md) | 管理與配對邊界、上游 API、WebRTC 封包路徑  |
+| [OpenAPI 草案](openapi.yaml) | 啟動器預計提供的 HTTP 介面                 |
+| [工作清單](docs/PLAN.md)     | 待辦與必要測試                             |
+| [開發交接](docs/MEMORY.md)   | 已確認決策、待驗證假設及上游查核位置       |
+| [變更紀錄](CHANGELOG.md)     | 文件與功能異動                             |
+
+## 授權
+
+本專案採用 [GNU Affero General Public License 第 3 版](LICENSE)，僅限第 3 版（`AGPL-3.0-only`）。
+發布時應提供對應版本的完整原始碼及建置資訊，並讓遠端使用者可由網頁取得對應原始碼。
+
+[Tailcat](https://github.com/tailscale/tailcat/blob/v0.8.0/LICENSE) 採 BSD-3-Clause。
+散布時須保留其著作權、授權條款與免責聲明。TailRemote 及其他第三方元件各自適用原授權。
