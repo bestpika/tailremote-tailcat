@@ -1,9 +1,9 @@
 # TailRemote Tailcat
 
-TailRemote Tailcat 是獨立的遠端桌面啟動器。雙方各執行一份啟動器，預計就能透過 Tailcat 建立加密連線，在瀏覽器操作遠端桌面。
+TailRemote Tailcat 是獨立的遠端桌面啟動器。雙方各執行一份啟動器，透過 Tailcat 建立加密連線，在瀏覽器操作遠端桌面。
 被控端沿用相容的 [TailRemote 官方執行檔](https://github.com/LewisOrton/tailremote)，不需要維護一份修改過的 TailRemote。
 
-**首版 `2026.355.1` 開發中。** 尚未完成跨網路桌面實測，請先參閱相容性限制。
+**首版 `2026.355.1` 待實機驗收。** 尚未完成跨網路桌面實測，請先參閱相容性限制。
 
 ## 選擇連線方式
 
@@ -13,7 +13,7 @@ TailRemote Tailcat 是獨立的遠端桌面啟動器。雙方各執行一份啟�
 | 使用自己 Tailnet 內的裝置 | tsnet 私人 HTTPS 網址     | 可存取該 Tailnet 的網路環境及瀏覽器 |
 | 想透過 HTTPS 網址邀請對方 | Funnel 配對頁搭配 Tailcat | 啟動器及瀏覽器，免登入 Tailscale    |
 
-被控端使用 tsnet 或 Funnel 時，需授權 Tailscale 節點。Funnel 還需 Tailnet 允許公開服務。三種入口預計可同時開啟；Funnel 預設關閉，只供配對。純瀏覽器 Tailcat 方案留待日後驗證。
+被控端使用 tsnet 或 Funnel 時，需授權 Tailscale 節點。Funnel 還需 Tailnet 允許公開服務。可同時選取三種入口；Funnel 預設關閉，只供配對。純瀏覽器 Tailcat 方案留待日後驗證。
 
 ## 使用流程
 
@@ -33,11 +33,15 @@ TailRemote Tailcat 是獨立的遠端桌面啟動器。雙方各執行一份啟�
 
 ## 開發與相容性
 
-- 以 Go 開發，預計將管理網頁內嵌於執行檔。可獨立複製、建置及發布本儲存庫；不依賴相鄰的 TailRemote 原始碼。
+- 以 Go 開發，管理網頁內嵌於執行檔。可獨立複製、建置及發布本儲存庫；不依賴相鄰的 TailRemote 原始碼。
 - 初查基準為 [TailRemote v2.3.2](https://github.com/LewisOrton/tailremote/releases/tag/v2.3.2)
   和 [Tailcat v0.7.0](https://github.com/tailscale/tailcat/tree/v0.7.0)。這些版本尚未通過端對端測試。
 - 使用 Go 1.27.2，在儲存庫根目錄執行 `go build .`，以 `go run . version` 核對版號。發布工具另需 Python 3.11 以上及 Git。
 - Windows、macOS 與 Linux 須分別驗證。官方主機的可攜版、桌面環境、系統權限及簽章機制因平台而異。
+
+執行 `go vet ./...` 及 `go test ./...` 可在離線環境檢查已下載相依套件的專案。
+另可設定環境變數 `TRTC_NETWORK_TEST=1` 後執行 `go test -run TestTailcatNetwork -count=1 -v .`。
+此測試使用實際 Tailcat 網路及模擬主機，在同機驗證配對、HTTP、雙向 UDP 與撤銷，不會分享桌面或變更防火牆。
 
 ### 被控端限制
 
@@ -80,7 +84,7 @@ CI 在 Linux 以 `CGO_ENABLED=0` 交叉編譯。下載後可用 `sha256sum -c SH
 | [專案規格](SPEC.md)          | 功能範圍、連線架構、安全要求、相容性與驗收 |
 | [操作設計](docs/DESIGN.md)   | GUI、CLI、配對、停止與錯誤處理             |
 | [介面規格](docs/API_SPEC.md) | 管理與配對邊界、上游 API、WebRTC 封包路徑  |
-| [OpenAPI 草案](openapi.yaml) | 啟動器預計提供的 HTTP 介面                 |
+| [OpenAPI](openapi.yaml)      | 啟動器管理及配對的 HTTP 介面               |
 | [工作清單](docs/PLAN.md)     | 待辦與必要測試                             |
 | [開發交接](docs/MEMORY.md)   | 已確認決策、待驗證假設及上游查核位置       |
 | [變更紀錄](CHANGELOG.md)     | 文件與功能異動                             |
