@@ -28,7 +28,7 @@ func TestDesktop(t *testing.T) {
 		case "/":
 			io.WriteString(w, "<script>window.__trInitialStatus={private:1};</script>ok")
 		case "/api/status":
-			io.WriteString(w, `{"displays":[],"sessions":["private"],"direct":{"token":"private"}}`)
+			io.WriteString(w, `{"displays":[],"codecs":["H265","H264"],"sessions":["private"],"direct":{"token":"private"}}`)
 		case "/api/offer", "/api/sessions/ok/audio":
 			b, _ := io.ReadAll(r.Body)
 			if strings.Contains(string(b), "clientId") || strings.Contains(string(b), "10.1.1.1") {
@@ -60,6 +60,9 @@ func TestDesktop(t *testing.T) {
 		w := httptest.NewRecorder()
 		d.ServeHTTP(w, r)
 		body := w.Body.String()
+		if path == "/api/status" && !strings.Contains(body, `"codecs":["H265","H264"]`) {
+			t.Fatal("缺少上游編碼能力")
+		}
 		if w.Header().Get("Set-Cookie") != "" || strings.Contains(body, "private") || strings.Contains(body, "10.1.1.1") {
 			t.Fatal(op)
 		}

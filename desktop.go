@@ -292,7 +292,7 @@ func (d *desktop) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		safe := map[string]any{"virtualDisplays": false, "displayModes": false}
-		for _, k := range []string{"name", "deviceType", "platform", "screenRecording", "accessibility", "displays"} {
+		for _, k := range []string{"name", "deviceType", "platform", "screenRecording", "accessibility", "displays", "codecs"} {
 			safe[k] = obj[k]
 		}
 		jsonReply(w, 200, safe)
