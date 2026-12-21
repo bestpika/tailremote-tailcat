@@ -1,0 +1,113 @@
+:root {
+  font: 100%/1.6 sans-serif;
+  color: #18313b;
+  background: #f2f6f7;
+}
+body {
+  max-width: 46rem;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+header,
+.row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+h1,
+.row span {
+  margin: 0 auto 0 0;
+  overflow-wrap: anywhere;
+}
+h1 {
+  font-size: 1.6rem;
+}
+h2 {
+  font-size: 1.2rem;
+  margin-top: 0;
+}
+section,
+#login {
+  padding: 1.25rem;
+  margin: 1rem 0;
+  background: white;
+  border-radius: 0.75rem;
+  border: 1px solid #d3e1e4;
+}
+fieldset {
+  padding: 0;
+  border: 0;
+  margin: 0.75rem 0;
+}
+fieldset label {
+  display: inline-block;
+  margin-right: 1rem;
+}
+legend {
+  padding: 0;
+}
+input,
+select,
+button {
+  font: inherit;
+  color: inherit;
+  padding: 0.5rem;
+  border: 1px solid #82949b;
+  border-radius: 0.4rem;
+}
+input:not([type="checkbox"]),
+select {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0.25rem 0 0.75rem;
+}
+input[type="checkbox"] {
+  accent-color: #006859;
+  margin-right: 0.45rem;
+}
+button {
+  background: #006859;
+  color: white;
+  border-color: #006859;
+  cursor: pointer;
+  padding: 0.45rem 0.85rem;
+}
+button:hover {
+  background: #064e45;
+}
+button.secondary {
+  background: white;
+  color: #006859;
+}
+button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+:focus-visible {
+  outline: 3px solid #3971dd;
+  outline-offset: 2px;
+}
+.row,
+#invite {
+  border-top: 1px solid #d3e1e4;
+  margin-top: 0.8rem;
+  padding-top: 0.8rem;
+}
+a {
+  color: #005e55;
+}
+#pending,
+#notice {
+  color: #8c300b;
+}
+#authorize:not([hidden]) {
+  display: block;
+  margin-top: 0.75rem;
+}
+footer,
+header span {
+  color: #47626a;
+  font-size: 0.95rem;
+}

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TailRemote Tailcat</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <h1>TailRemote Tailcat</h1>
+      <span>{{version}}</span>
+    </header>
+    <main>
+      <p id="notice" role="status"></p>
+      <form id="login" method="post">
+        <label
+          >終端機登入碼<input
+            type="password"
+            name="code"
+            autocomplete="one-time-code"
+            required
+            maxlength="12"
+        /></label>
+        <button>登入</button>
+      </form>
+      <div id="panel" hidden>
+        <p id="pending" role="alert" hidden>
+          RESTORE_PENDING：請檢查 TailRemote 的 Direct 設定，再停止全部分享。
+        </p>
+        <section>
+          <h2>目前連線</h2>
+          <div id="connections" aria-live="polite"></div>
+        </section>
+        <section>
+          <h2>分享這台電腦</h2>
+          <form id="share" method="post">
+            <label
+              >TailRemote 2.3.2 · Windows x64
+              <select name="source">
+                <option value="running">沿用執行中的主機</option>
+                <option value="installed">
+                  找不到執行中的主機時，從 PATH 啟動
+                </option>
+                <option value="portable">
+                  找不到執行中的主機時，下載官方可攜版
+                </option>
+              </select></label
+            >
+            <fieldset>
+              <legend>連線方式</legend>
+              <label
+                ><input
+                  type="checkbox"
+                  name="modes"
+                  value="tailcat"
+                  checked
+                />Tailcat</label
+              >
+              <label
+                ><input type="checkbox" name="modes" value="tsnet" />tsnet
+                私人網路</label
+              >
+              <label
+                ><input type="checkbox" name="modes" value="funnel" />Funnel
+                公開配對</label
+              >
+            </fieldset>
+            <button>開始分享</button>
+            <button type="button" id="stop" class="secondary">
+              停止全部分享
+            </button>
+          </form>
+          <a hidden id="authorize" target="_blank" rel="noreferrer"
+            >登入 Tailscale</a
+          >
+          <div id="shares" aria-live="polite"></div>
+          <div id="invite" hidden>
+            <label
+              ><span id="expiry"></span
+              ><input id="secret" type="password" readonly autocomplete="off"
+            /></label>
+            <button id="copy">複製邀請</button>
+            <button id="reveal" class="secondary">顯示</button>
+          </div>
+        </section>
+        <section>
+          <h2>連線到其他電腦</h2>
+          <form id="connect" method="post">
+            <label
+              >Tailcat 連線碼或 Funnel 邀請連結<input
+                type="password"
+                name="invitation"
+                required
+                autocomplete="off"
+                maxlength="4096"
+            /></label>
+            <button>連線</button>
+          </form>
+        </section>
+      </div>
+    </main>
+    <footer>
+      Tailcat 0.7.0 · AGPL-3.0-only ·
+      <a href="{{source}}" target="_blank" rel="noreferrer">取得原始碼</a>
+    </footer>
+  </body>
+</html>
