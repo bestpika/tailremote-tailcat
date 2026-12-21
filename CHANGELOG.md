@@ -10,4 +10,4 @@
 - 記錄 TailRemote 沿用與可攜版取得策略，以及 Tailcat、tsnet、Funnel 三種連線方式的安全邊界。
 - 確認採用 AGPL-3.0-only；將 Tailcat WebAssembly 列為未來研究項目。
 
-本次僅建立文件，尚未發布程式。
+- 建立獨立 Go 模組，提供首版版號查詢及發布時覆寫版號的功能。
