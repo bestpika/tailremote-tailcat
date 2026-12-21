@@ -44,7 +44,8 @@ TailRemote Tailcat 是獨立的遠端桌面啟動器。雙方各執行一份啟�
 ```powershell
 $exe = (Resolve-Path "$env:APPDATA\tailremote-tailcat\2.3.2\TailRemote\TailRemote.exe").Path
 if ($exe -and (Test-Path -LiteralPath $exe)) {
-  New-NetFirewallRule -Name TailRemoteTailcatIsolation -DisplayName TailRemoteTailcatIsolation -Direction Inbound -Action Block -Protocol TCP -Program $exe
+  New-NetFirewallRule -Name TailRemoteTailcatIsolation -DisplayName TailRemoteTailcatIsolation `
+    -Direction Inbound -Action Block -Protocol TCP -Program $exe
 }
 ```
 

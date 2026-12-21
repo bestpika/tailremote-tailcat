@@ -66,16 +66,16 @@ Windows 本機管理位址預設為 `127.0.0.1:17581`，Direct 預設使用 TCP 
 
 上游管理與 Direct 都可能提供同名路徑。僅憑路徑無法判定權限，必須先固定目標為本次驗證過的 Direct 入口。禁止轉送 `/api/direct`、`/api/settings`、`/api/peers` 等管理操作。
 
-| 上游呼叫                                                                         | 代理責任                                                                                            |
-| -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `GET /`、靜態資源及 `GET /api/status`                                            | 使用 Direct 版本的網頁與狀態，避免洩漏本機管理資訊或其他控制者的資料                                |
-| `POST /api/auth`                                                                 | 被控端代理以本機 Direct Token 驗證，保管該次 `tr_direct` Cookie，不轉交主控端                       |
-| `POST /api/offer`                                                                | 保留 `displayID`、`clientId`、`fps`、音訊及編碼選項；處理請求與回應的 `sdp`，綁定回傳的 `sessionID` |
-| `POST /api/sessions/{id}/audio`                                                  | 開啟音訊時重新協商 SDP，確認仍為同一個有效工作階段                                                  |
-| `POST /api/sessions/{id}/display`、`stream` 子路徑                               | 保留切換顯示器與串流設定語意；若新版引入重新協商，須重新驗證                                        |
-| `GET /api/sessions/{id}/stats`                                                   | 僅允許查詢已授權的工作階段                                                                          |
-| `DELETE /api/sessions/{id}`                                                      | 撤銷對應與 UDP 資源；瀏覽器未送出刪除時仍須有清理機制                                               |
-| `/api/clipboard`、`/api/drop-target`、`/api/files/upload`、`/api/files/download` | 驗證授權及上游允許的方法，保持串流與取消行為，不記錄內容                                            |
+| 上游呼叫                                                                         | 代理責任                                                                                         |
+| -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `GET /`、靜態資源及 `GET /api/status`                                            | 使用 Direct 版本的網頁與狀態，避免洩漏本機管理資訊或其他控制者的資料                             |
+| `POST /api/auth`                                                                 | 被控端代理以本機 Direct Token 驗證，保管該次 `tr_direct` Cookie，不轉交主控端                    |
+| `POST /api/offer`                                                                | 保留 `displayID`、`fps`、音訊及編碼選項；移除可排擠其他連線的 `clientId`，綁定回傳的 `sessionID` |
+| `POST /api/sessions/{id}/audio`                                                  | 開啟音訊時重新協商 SDP，確認仍為同一個有效工作階段                                               |
+| `POST /api/sessions/{id}/display`、`stream` 子路徑                               | 保留切換顯示器與串流設定語意；若新版引入重新協商，須重新驗證                                     |
+| `GET /api/sessions/{id}/stats`                                                   | 僅允許查詢已授權的工作階段                                                                       |
+| `DELETE /api/sessions/{id}`                                                      | 撤銷對應與 UDP 資源；瀏覽器未送出刪除時仍須有清理機制                                            |
+| `/api/clipboard`、`/api/drop-target`、`/api/files/upload`、`/api/files/download` | 驗證授權及上游允許的方法，保持串流與取消行為，不記錄內容                                         |
 
 上游會檢查來源、Cookie 與呼叫端 IP。代理需先驗證外側請求，再依固定上游目的地建立符合其來源檢查的請求，不能信任外部傳入的轉送標頭。多位連線者經同一代理時可能共用上游來源 IP；必須另外檢查經驗證的對端、入口與工作階段歸屬。
 
@@ -87,9 +87,9 @@ Windows 本機管理位址預設為 `127.0.0.1:17581`，Direct 預設使用 TCP 
 2. 解析雙向 SDP 的有效媒體段、ICE 候選、連線位址及相關連接埠。Tailcat 方案驗證主控端本機 UDP；私人方案使用 Tailnet 可達的 UDP。不得允許兩端繞過指定通道，或以 SDP 將代理指向任意主機。
 3. 保留 ICE 驗證資料、DTLS 指紋、編碼協商及媒體分組關係。雙向傳遞連線檢查、DTLS、SRTP 及 DataChannel 所需封包。無法安全辨識的格式應拒絕並回報。
 4. 延後開啟音訊、重連及切換畫面時核對目前對應，失效回覆不能覆蓋新連線。關閉後禁止舊封包送入新的工作階段。
-5. 以 Tailcat Go 函式庫的 `Server.OnUDP`、`Client.DialUDPPort` 為候選方案。官方 CLI 一般 TCP 轉送不能代替這條資料路徑。
+5. 使用 Tailcat Go 函式庫的 UDP `Listen` 與 `Client.DialUDPPort`。上游僅接受單一 UDP 埠的回覆，目標固定為回送位址，忽略候選中的主機位址。
 
-Tailcat v0.8.0 的 UDP 負載上限為 1,232 位元組；TailRTC 設定的 MTU 為 1,200 位元組。
+Tailcat v0.7.0 的 UDP 負載上限為 1,232 位元組；TailRTC 設定的 MTU 為 1,200 位元組。
 兩者計量位置可能不同，須量測實際送入 Tailcat 的雙向封包，尤其是 DTLS 交握、音訊與 DataChannel。不得截斷超限封包。
 須實測瀏覽器是否接受本機 ICE 路徑，不能僅依 SDP 文字判定成功。
 

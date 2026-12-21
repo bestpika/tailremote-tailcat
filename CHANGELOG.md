@@ -9,6 +9,6 @@
 - 推送版本標籤後由 GitHub Actions 自動測試、編譯及發布六份跨平台壓縮檔、原始碼和校驗清單。
 - 記錄 TailRemote 沿用與可攜版取得策略，以及 Tailcat、tsnet、Funnel 三種連線方式的安全邊界。
 - 確認採用 AGPL-3.0-only；將 Tailcat WebAssembly 列為未來研究項目。
-
 - 建立獨立 Go 模組，提供首版版號查詢及發布時覆寫版號的功能。
 - 加入 Windows 主機檢查、可攜版驗證、Direct 隔離與還原紀錄。
+- 限制桌面代理可使用的上游路徑、工作階段與影音目的地，保留音訊重新協商。
