@@ -5,6 +5,7 @@
 首版 `2026.355.1` 已實作，待實機驗收。先閱讀[專案規格](../SPEC.md)、[工作清單](PLAN.md)與[介面規格](API_SPEC.md)。
 
 Windows x64 已驗證 CLI 與 Edge 管理頁共用執行個體、一次性登入、錯誤邀請及停止操作。
+已核對官方可攜版下載、解壓縮、SHA-256、Authenticode 和快取重用。從 PowerShell 7 啟動時，驗證程序只載入 Windows PowerShell 系統模組。
 同機實際 Tailcat 直連搭配模擬主機，已驗證公鑰核准、HTTP、雙向 UDP、1,200 位元組封包與工作階段回收。
 另以官方 v2.3.2 ZIP 的網頁搭配模擬回覆，在 Edge 確認送出 offer 並經 Tailcat 收到 ICE 連線檢查封包。尚未驗證完整交握或桌面首幀。
 
