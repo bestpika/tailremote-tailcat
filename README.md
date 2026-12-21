@@ -44,6 +44,9 @@ TailRemote Tailcat 是獨立的遠端桌面啟動器。雙方各執行一份啟�
 所有目標成功後才建立公開的 [GitHub Release](https://github.com/bestpika/tailremote-tailcat/releases)。
 Windows 提供 ZIP，macOS 和 Linux 提供 tar.gz，各含 x64 與 ARM64 兩種架構，另附原始碼及 SHA-256 校驗清單。詳見[發布規格](SPEC.md#標籤自動發布)。
 
+本機可用 `python scripts/release.py --check v2026.355.1` 檢查標籤，移除 `--check` 會將目前提交的發行檔放入空的 `dist/`。
+CI 在 Linux 以 `CGO_ENABLED=0` 交叉編譯。下載後可用 `sha256sum -c SHA256SUMS.txt` 核對整套發行檔，或用 PowerShell `Get-FileHash` 比對單一檔案。
+
 ## 文件
 
 | 文件                         | 內容                                       |
