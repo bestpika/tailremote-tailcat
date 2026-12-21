@@ -33,6 +33,25 @@ TailRemote Tailcat 是獨立的遠端桌面啟動器。雙方各執行一份啟�
 - 使用 Go 1.27.2，在儲存庫根目錄執行 `go build .`，以 `go run . version` 核對版號。發布工具另需 Python 3.11 以上及 Git。
 - Windows、macOS 與 Linux 須分別驗證。官方主機的可攜版、桌面環境、系統權限及簽章機制因平台而異。
 
+### 被控端限制
+
+目前僅接受 Windows x64 官方 v2.3.2，檢查執行檔雜湊和 Authenticode 簽章。先偵測執行中的主機；
+找不到時可明確選擇 PATH 中的 `TailRemote.exe` 或下載官方 ZIP 到 `%AppData%\tailremote-tailcat\2.3.2`。可攜版仍共用上游設定。
+
+分享前須由管理員為實際的 `TailRemote.exe` 設定輸入封鎖規則 `TailRemoteTailcatIsolation`，涵蓋所有設定檔、位址、介面與 TCP 埠。
+例如先核對完整執行檔路徑，在系統管理員 PowerShell 執行下列命令。此規則會阻擋該程式所有外部 TCP 連線，請避免用於需要 LAN 直連的主機。
+
+```powershell
+$exe = (Resolve-Path "$env:APPDATA\tailremote-tailcat\2.3.2\TailRemote\TailRemote.exe").Path
+if ($exe -and (Test-Path -LiteralPath $exe)) {
+  New-NetFirewallRule -Name TailRemoteTailcatIsolation -DisplayName TailRemoteTailcatIsolation -Direction Inbound -Action Block -Protocol TCP -Program $exe
+}
+```
+
+啟動器不修改防火牆。首次取得可攜版後若回報 `DIRECT_EXPOSED`，請檢查上述規則並從另一台裝置確認無法存取 Direct。
+停止分享只還原本次開啟的 Direct；上游可能共用服務，因此保留主機程序。異常退出後會檢查 `restore.json`。
+設定已變更或還原條件不明時會回報 `RESTORE_PENDING`，請在 TailRemote 確認 Direct 已關閉後重新啟動。
+
 ## 版號規則
 
 啟動器版號採用 `{西元年}.{當年日序}.{更版次數}`。例如 2026 年 12 月 21 日是當年第 355 天，當天第二次發布的版號為 `2026.355.2`。

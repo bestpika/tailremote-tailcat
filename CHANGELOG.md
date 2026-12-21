@@ -11,3 +11,4 @@
 - 確認採用 AGPL-3.0-only；將 Tailcat WebAssembly 列為未來研究項目。
 
 - 建立獨立 Go 模組，提供首版版號查詢及發布時覆寫版號的功能。
+- 加入 Windows 主機檢查、可攜版驗證、Direct 隔離與還原紀錄。
