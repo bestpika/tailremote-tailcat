@@ -1,9 +1,9 @@
 openapi: 3.0.3
 info:
   title: TailRemote Tailcat 啟動器
-  version: 0.0.0-draft
+  version: 2026.355.1
   description: |
-    尚未實作的介面草案。管理與配對由不同服務提供，兩者不得互相轉送。
+    管理與配對由不同服務提供，兩者不得互相轉送。
     下方位址僅供說明。實際管理連接埠由本機執行個體提供。
     所有含有邀請或憑證的回應均禁止快取。
   license:
@@ -18,6 +18,82 @@ servers:
 security:
   - localBearer: []
 paths:
+  /v1/code:
+    post:
+      operationId: createLoginCode
+      summary: 限原生 CLI 要求一次性登入碼
+      responses:
+        "200":
+          description: 兩分鐘有效
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Code"
+        default:
+          $ref: "#/components/responses/Failure"
+  /v1/login:
+    post:
+      operationId: login
+      summary: 用一次性登入碼換取管理頁憑證
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Code"
+      responses:
+        "200":
+          description: 只在本次執行有效
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [token]
+                properties:
+                  token:
+                    type: string
+        default:
+          $ref: "#/components/responses/Failure"
+  /v1/authorization:
+    get:
+      operationId: authorization
+      summary: 取得 Tailscale 登入網址
+      responses:
+        "200":
+          description: 沒有待辦登入時回傳空字串
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [url]
+                properties:
+                  url:
+                    type: string
+        default:
+          $ref: "#/components/responses/Failure"
+  /v1/sessions/{id}/open:
+    post:
+      operationId: openDesktop
+      summary: 取得專屬桌面的一次性開啟碼
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: 以表單 POST 送往指定網址
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [url, code]
+                properties:
+                  url:
+                    type: string
+                    format: uri
+                  code:
+                    type: string
+        default:
+          $ref: "#/components/responses/Failure"
   /v1/status:
     get:
       operationId: getStatus
@@ -41,6 +117,10 @@ paths:
               additionalProperties: false
               required: [modes]
               properties:
+                source:
+                  type: string
+                  enum: [running, installed, portable]
+                  default: running
                 modes:
                   type: array
                   uniqueItems: true
@@ -235,6 +315,13 @@ components:
         type: string
         enum: [no-store]
   schemas:
+    Code:
+      type: object
+      required: [code]
+      additionalProperties: false
+      properties:
+        code:
+          type: string
     Mode:
       type: string
       enum: [tailcat, tsnet, funnel]
@@ -283,6 +370,10 @@ components:
         route:
           type: string
           enum: [direct, derp, unknown]
+        desktopUrl:
+          type: string
+          format: uri
+          description: 僅主控端已連線時提供，不含開啟碼
         error:
           $ref: "#/components/schemas/Error"
     Status:
