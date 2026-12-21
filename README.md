@@ -15,7 +15,7 @@ TailRemote Tailcat 是獨立的遠端桌面啟動器。雙方各執行一份啟�
 
 被控端使用 tsnet 或 Funnel 時，需授權 Tailscale 節點。Funnel 還需 Tailnet 允許公開服務。三種入口預計可同時開啟；Funnel 預設關閉，只供配對。純瀏覽器 Tailcat 方案留待日後驗證。
 
-## 預定使用流程
+## 使用流程
 
 1. **被控端**開啟啟動器，選擇「分享這台電腦」。確認要沿用的 TailRemote，或由啟動器取得並驗證相容的官方可攜版。
 2. 選擇連線方式。啟動器檢查 Direct Network 的存取範圍，準備完成後才提供連線碼或網址。
@@ -23,7 +23,13 @@ TailRemote Tailcat 是獨立的遠端桌面啟動器。雙方各執行一份啟�
 4. 被控端確認連線對象。授權成功後，主控端在瀏覽器操作 TailRemote。請勿把連線碼、邀請連結或 Direct Token 貼到公開議題。
 5. 被控端選擇「停止分享」以撤銷邀請、結束通道並還原設定。只關閉管理分頁不代表已停止分享。
 
-預計提供圖形介面（本機管理網頁）及命令列介面，兩者共用相同的連線與授權邏輯。介面示例見[操作設計](docs/DESIGN.md)。
+解壓縮後執行 `tailremote-tailcat`（Windows 為 `.\tailremote-tailcat.exe`），在本機管理頁輸入終端機顯示的兩分鐘登入碼。
+請保留第一個終端機。再次執行 `gui` 可取得新碼；`gui --no-browser` 僅顯示網址及登入碼。
+
+也可從命令列操作。被控端先確認下方的防火牆限制，執行 `tailremote-tailcat serve --tailcat`，再開另一個終端機執行
+`tailremote-tailcat invite --tailcat`。主控端用 `tailremote-tailcat connect` 貼上邀請，並在本機管理頁登入。
+被控端以 `tailremote-tailcat status` 查看要求，比對公鑰指紋後執行 `tailremote-tailcat approve <要求識別碼>`。
+主控端選「開啟桌面」。結束時被控端執行 `tailremote-tailcat stop`。其他指令見[操作設計](docs/DESIGN.md)。
 
 ## 開發與相容性
 

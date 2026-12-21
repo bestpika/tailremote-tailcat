@@ -58,9 +58,10 @@
 
 關閉管理分頁不自動結束分享。首版以前景程序執行，不提供系統匣。可用 CLI 查詢及停止。結束程式前須執行相同的撤銷與還原程序。
 
-## CLI 提案
+## CLI
 
-指令名稱以 `tailremote-tailcat` 表示。下列範例各自獨立，描述預定語意，不能用來測試目前的儲存庫。
+指令名稱以 `tailremote-tailcat` 表示。第一個 `gui`、`serve` 或 `connect` 程序負責管理服務，其他指令連回該程序。
+使用者設定目錄內的鎖定檔及臨時 `control.json` 供同一使用者的 CLI 使用。請勿分享該目錄。正常退出時刪除管理憑證。
 
 ```text
 tailremote-tailcat gui
@@ -68,6 +69,9 @@ tailremote-tailcat serve --tailcat
 tailremote-tailcat serve --tsnet
 tailremote-tailcat serve --funnel
 tailremote-tailcat serve --tailcat --tsnet --funnel
+tailremote-tailcat serve --source portable
+tailremote-tailcat invite --tailcat
+tailremote-tailcat invite --funnel
 tailremote-tailcat connect
 tailremote-tailcat status --json
 tailremote-tailcat approve <request-id>
@@ -83,7 +87,9 @@ tailremote-tailcat --help
 - `connect` 以不回顯的互動輸入讀取連線碼或邀請。敏感內容不放入命令列參數、環境變數或範例。`--no-browser` 可略過自動開啟瀏覽器。
 - `status` 列出入口、待核准要求與工作階段的非機密識別碼。`approve`、`reject` 只接受目前待處理的要求；`disconnect` 只結束指定工作階段。
 - `stop` 未指定入口時停止全部分享；只指定入口時保留其他入口。前景分享收到中斷訊號時走相同清理程序。
-- `--json` 的標準輸出只包含機器可讀結果；診斷訊息走標準錯誤。只在明確要求建立邀請的互動操作交付秘密。`--verbose` 仍需遮蔽敏感資料。
+- `status` 與 `version` 支援 `--json`，診斷訊息走標準錯誤。`invite` 僅在互動終端機交付一次性邀請。
+- `serve --source` 可用 `running`、`installed` 或 `portable`。`serve` 代表同意視需要開啟 Direct，請先確認主機及防火牆。
+- `gui` 與 `connect` 顯示管理頁及一次性登入碼。請於管理頁開啟已連線的桌面。終端機若無法自動開啟瀏覽器，請手動開啟顯示的網址。
 - `0` 表示要求全部成功；部分失敗或全部失敗均回傳非零值，並指出失敗及仍在運作的入口。不得因部分失敗讓使用者誤以為所有分享已關閉。
 
 ## 可回報的錯誤
