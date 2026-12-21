@@ -1,0 +1,57 @@
+name: 發布啟動器
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+
+concurrency: release-${{ github.ref }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    if: github.event.deleted == false
+    env:
+      GOTOOLCHAIN: local
+      CGO_ENABLED: "0"
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: python3 scripts/release.py --check "$GITHUB_REF_NAME"
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - name: 驗證與測試
+        run: |
+          test -z "$(gofmt -l .)"
+          go mod download
+          go mod verify
+          go vet ./...
+          go test ./...
+      - run: python3 scripts/release.py "$GITHUB_REF_NAME"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release
+          path: dist/*
+          if-no-files-found: error
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release
+          path: dist
+      - run: sha256sum --check SHA256SUMS.txt
+        working-directory: dist
+      - name: 發布全部檔案
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --generate-notes --draft
+          gh release edit "$GITHUB_REF_NAME" --draft=false
