@@ -2,7 +2,11 @@
 
 ## 目前狀態
 
-首版 `2026.355.1` 開發中。先閱讀[專案規格](../SPEC.md)、[工作清單](PLAN.md)與[介面規格](API_SPEC.md)。操作設計與 OpenAPI 是提案，不可據此宣稱能力已實測。
+首版 `2026.355.1` 已實作，待實機驗收。先閱讀[專案規格](../SPEC.md)、[工作清單](PLAN.md)與[介面規格](API_SPEC.md)。
+
+Windows x64 已驗證 CLI 與 Edge 管理頁共用執行個體、一次性登入、錯誤邀請及停止操作。
+同機實際 Tailcat 直連搭配模擬主機，已驗證公鑰核准、HTTP、雙向 UDP、1,200 位元組封包與工作階段回收。
+另以官方 v2.3.2 ZIP 的網頁搭配模擬回覆，在 Edge 確認送出 offer 並經 Tailcat 收到 ICE 連線檢查封包。尚未驗證完整交握或桌面首幀。
 
 專案目前暫放在 TailRemote 目錄下，日後由維護者自行移出。兩者是獨立的 Git 儲存庫。
 只在 `bestpika/tailremote-tailcat` 內提交；不得依賴父目錄、建立子模組、修改外層忽略規則或將本專案加入外層版本控制。
@@ -20,10 +24,10 @@
 
 ## 尚待確認與驗證
 
-- 本機 Web UI、系統匣、一對一、臨時核准、具體指令與管理 API 皆屬提案。長期信任裝置、自動啟動、更新政策、語系與首批發布平台尚未定案。
+- 首版六個目標均建置啟動器。被控端僅開放 Windows x64 官方 v2.3.2，需預先設定防火牆，其他目標僅提供主控端功能。
 - 初查環境為 Windows x64、Go 1.27.2。Tailcat v0.8.0 的模組宣告 Go 1.27.4。執行模組相關指令前留意工具鏈自動下載，未經同意不得安裝或升級。
-- Tailcat 與 tsnet 共用 Tailscale Go 相依套件，必須核對實際解析出的版本。官方未承諾 Tailcat 的 API 或協定穩定。
-- 尚未證實本機 ICE、tsnet UDP、Funnel 配對交接、三入口共存及 Windows Direct 隔離。上游 Direct 設定會持久化，且本機管理狀態可能包含完整分享秘密。
+- Tailcat 與 tsnet 共用 `go.mod` 中鎖定的 Tailscale Go 相依套件。官方未承諾 Tailcat 的 API 或協定穩定。
+- 尚未證實異網路桌面、tsnet UDP、Funnel 配對交接、三入口共存及 Windows Direct 隔離。上游 Direct 設定會持久化，且本機管理狀態可能包含完整分享秘密。
 - 不假設各平台都有相同 CLI、可攜版或權限機制。Linux 主機初查以 Omarchy／Hyprland 為主。
 
 ## 上游查核位置
