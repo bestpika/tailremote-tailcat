@@ -8,6 +8,16 @@ import (
 	"testing"
 )
 
+func TestWindowsModules(t *testing.T) {
+	if os.PathSeparator != '\\' {
+		t.Skip("僅適用於 Windows")
+	}
+	t.Setenv("PSModulePath", t.TempDir())
+	if powershell(t.Context(), "", `(Get-Command Get-AuthenticodeSignature).Source`) != "Microsoft.PowerShell.Security" {
+		t.Fatal("無法載入 Windows PowerShell 簽章模組")
+	}
+}
+
 func TestHostRecovery(t *testing.T) {
 	dir := t.TempDir()
 	h := host{Path: "test", Port: 7444, Started: true, Stamp: 1, cookie: "tr_direct=secret"}

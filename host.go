@@ -87,7 +87,8 @@ func inspect(ctx context.Context) (h hostState, err error) {
 
 func powershell(ctx context.Context, path, script string) string {
 	cmd := exec.CommandContext(ctx, filepath.Join(os.Getenv("SystemRoot"), `System32\WindowsPowerShell\v1.0\powershell.exe`), "-NoProfile", "-NonInteractive", "-Command", `$ErrorActionPreference='Stop'; [Console]::OutputEncoding=[Text.UTF8Encoding]::new($false); `+script)
-	cmd.Env = append(os.Environ(), "TR_HOST_PATH="+path)
+	// 避免從 PowerShell 7 繼承不相容的簽章與網路管理模組。
+	cmd.Env = append(os.Environ(), "PSModulePath="+filepath.Join(filepath.Dir(cmd.Path), "Modules"), "TR_HOST_PATH="+path)
 	data, err := cmd.Output()
 	if err != nil {
 		return ""
