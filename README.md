@@ -29,7 +29,7 @@ TailRemote Tailcat 是獨立的遠端桌面啟動器。雙方各執行一份啟�
 
 - 以 Go 開發，預計將管理網頁內嵌於執行檔。可獨立複製、建置及發布本儲存庫；不依賴相鄰的 TailRemote 原始碼。
 - 初查基準為 [TailRemote v2.3.2](https://github.com/LewisOrton/tailremote/releases/tag/v2.3.2)
-  和 [Tailcat v0.8.0](https://github.com/tailscale/tailcat/tree/v0.8.0)。這些版本尚未通過端對端測試。
+  和 [Tailcat v0.7.0](https://github.com/tailscale/tailcat/tree/v0.7.0)。這些版本尚未通過端對端測試。
 - 使用 Go 1.27.2，在儲存庫根目錄執行 `go build .`，以 `go run . version` 核對版號。發布工具另需 Python 3.11 以上及 Git。
 - Windows、macOS 與 Linux 須分別驗證。官方主機的可攜版、桌面環境、系統權限及簽章機制因平台而異。
 
@@ -84,5 +84,5 @@ CI 在 Linux 以 `CGO_ENABLED=0` 交叉編譯。下載後可用 `sha256sum -c SH
 本專案採用 [GNU Affero General Public License 第 3 版](LICENSE)，僅限第 3 版（`AGPL-3.0-only`）。
 發布時應提供對應版本的完整原始碼及建置資訊，並讓遠端使用者可由網頁取得對應原始碼。
 
-[Tailcat](https://github.com/tailscale/tailcat/blob/v0.8.0/LICENSE) 採 BSD-3-Clause。
+[Tailcat](https://github.com/tailscale/tailcat/blob/v0.7.0/LICENSE) 採 BSD-3-Clause。
 散布時須保留其著作權、授權條款與免責聲明。TailRemote 及其他第三方元件各自適用原授權。
