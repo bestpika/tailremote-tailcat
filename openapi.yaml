@@ -1,0 +1,85 @@
+openapi: 3.0.3
+info:
+  title: TailRemote Tailcat Funnel 配對 API
+  version: 0.0.0-draft
+  description: |
+    尚未實作的配對介面草案。Funnel 預設關閉，僅在被控端明確啟用後提供。
+    配對成功後，遠端桌面流量經 Tailcat 傳輸。啟動器的本機 IPC 與 TailRemote 上游介面另見介面規格。
+  license:
+    name: AGPL-3.0-only
+    url: https://www.gnu.org/licenses/agpl-3.0.html
+servers:
+  - url: https://device.example.invalid:8443
+    description: Funnel 配對服務範例，實際網域由已授權節點取得
+paths:
+  /pair/v1/exchange:
+    post:
+      operationId: exchangeInvitation
+      summary: 主控端以短效邀請及臨時公鑰請求配對
+      description: |
+        使用者手動貼上完整邀請連結後，由主控端啟動器提交。開啟配對頁不消耗邀請。
+        邀請自產生起 5 分鐘內限用一次。受理後綁定本次要求與臨時公鑰，與其他入口共用一個名額。
+        等候人工核准最多 60 秒，且不得超過邀請到期時間。拒絕、取消、逾時或中斷均不授權。
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [ticket, clientPublicKey]
+              properties:
+                ticket:
+                  type: string
+                  description: 從 HTTPS 邀請連結的網址片段取得的一次性邀請
+                  minLength: 1
+                  writeOnly: true
+                clientPublicKey:
+                  type: string
+                  description: 本次主控端的臨時公鑰，須與後續 Tailcat 連線的對端公鑰一致
+                  minLength: 1
+      responses:
+        "200":
+          description: 已核准，僅允許指定公鑰建立臨時通道
+          headers:
+            Cache-Control:
+              description: 禁止快取機密回應
+              required: true
+              schema:
+                type: string
+                enum: [no-store]
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [address, expiresAt]
+                properties:
+                  address:
+                    type: string
+                    description: 臨時 Tailcat 位址，視同秘密
+                  expiresAt:
+                    type: string
+                    format: date-time
+                    description: 核准後可用此臨時位址建立連線的截止時間
+        "403":
+          $ref: "#/components/responses/Failure"
+        "429":
+          $ref: "#/components/responses/Failure"
+        default:
+          $ref: "#/components/responses/Failure"
+components:
+  responses:
+    Failure:
+      description: 要求失敗。公開服務不得揭露內部狀態或邀請是否存在。
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [code, message]
+            properties:
+              code:
+                type: string
+              message:
+                type: string
+                description: 已移除敏感資訊的錯誤說明
